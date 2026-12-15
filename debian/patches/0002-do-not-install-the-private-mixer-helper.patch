@@ -9,11 +9,11 @@ Forwarded: not-needed
  plugins/tinyalsa/test/Makefile.am | 3 +--
  1 file changed, 1 insertion(+), 2 deletions(-)
 
-Index: pkg-audioreach-graphmgr/plugins/tinyalsa/test/Makefile.am
-===================================================================
---- pkg-audioreach-graphmgr.orig/plugins/tinyalsa/test/Makefile.am
-+++ pkg-audioreach-graphmgr/plugins/tinyalsa/test/Makefile.am
-@@ -11,10 +11,9 @@ AM_CFLAGS += -Dstrlcpy=g_strlcpy -Dstrlc
+diff --git a/plugins/tinyalsa/test/Makefile.am b/plugins/tinyalsa/test/Makefile.am
+index 4a0c08f..2b1b98f 100644
+--- a/plugins/tinyalsa/test/Makefile.am
++++ b/plugins/tinyalsa/test/Makefile.am
+@@ -14,10 +14,9 @@ AM_CFLAGS += -Dstrlcpy=g_strlcpy -Dstrlcat=g_strlcat
  endif
  
  AM_CFLAGS += -DBACKEND_CONF_FILE=\"@AGM_BACKEND_CONF_FILE@\"
@@ -22,6 +22,6 @@ Index: pkg-audioreach-graphmgr/plugins/tinyalsa/test/Makefile.am
  libagmmixer_la_SOURCES   = agmmixer.c
  libagmmixer_la_CFLAGS = $(AM_CFLAGS)
 -libagmmixer_la_LDFLAGS   = -shared -version-number @LT_VERSION_NUMBER@
- libagmmixer_la_LIBADD   = -ltinyalsa -ldl -lexpat @GLIB_LIBS@
+ libagmmixer_la_LIBADD   = -ltinyalsa -ldl -lexpat
  
- bin_PROGRAMS = agmplay
+ if USE_GLIB
