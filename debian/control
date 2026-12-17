@@ -10,6 +10,7 @@ Build-Depends:
  libexpat1-dev,
  libglib2.0-dev,
  libtinyalsa-dev,
+ libtinycompress-dev,
  pkgconf,
 Standards-Version: 4.6.2
 Homepage: https://github.com/Audioreach/audioreach-graphmgr
@@ -75,6 +76,19 @@ Description: AudioReach TinyALSA plugin modules
  This package contains the TinyALSA PCM and mixer plugin modules used by
  AudioReach Graph Manager.
 
+Package: libagm-tinycompress-plugins
+Architecture: arm64
+Multi-Arch: same
+Section: libs
+Depends:
+ libagm1 (= ${binary:Version}),
+ libtinycompress0 (>= 1.2.16-1qli2~),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: AudioReach TinyCompress plugin module
+ This package contains the TinyCompress offload module used by AudioReach
+ Graph Manager for compressed audio playback and capture.
+
 Package: audioreach-graphmgr-utils
 Section: utils
 Architecture: arm64
@@ -82,9 +96,11 @@ Depends:
  audioreach-calibration-data,
  audioreach-conf,
  libagm-tinyalsa-plugins (= ${binary:Version}),
+ libagm-tinycompress-plugins (= ${binary:Version}),
  ${misc:Depends},
  ${shlibs:Depends},
 Description: AudioReach graphmgr - utils files
  AudioReach Graph Manager utility programs and test tools.
  .
- This package contains the AGM TinyALSA playback and capture test tools.
+ This package contains the AGM TinyALSA playback and capture test tools and
+ the AGM TinyCompress offload playback test tool.

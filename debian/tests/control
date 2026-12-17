@@ -2,6 +2,7 @@ Tests: compile-link
 Depends: @, build-essential, pkgconf
 
 Tests:
+ rb3gen2-compress-playback,
  rb3gen2-playback,
 Depends:
  audioreach-dkms,
