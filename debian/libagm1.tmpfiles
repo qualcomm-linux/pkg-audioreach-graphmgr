@@ -1,0 +1,4 @@
+# ACDB delta files (persisted calibration). Group-writable for audio, so that
+# AGM running in-process in an unprivileged audio server can update them.
+d /var/lib/audioreach/acdbdata 0755 root root -
+d /var/lib/audioreach/acdbdata/delta 2775 root audio -

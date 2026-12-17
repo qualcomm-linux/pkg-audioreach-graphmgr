@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = purge ]; then
+	rm -rf /var/lib/audioreach/acdbdata
+	rmdir /var/lib/audioreach 2>/dev/null || true
+fi
+
+#DEBHELPER#
