@@ -70,12 +70,24 @@ Multi-Arch: same
 Section: libs
 Depends:
  libagm1 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: AudioReach TinyALSA plugin modules
+ This package contains the TinyALSA PCM and mixer plugin modules used by
+ AudioReach Graph Manager.
+
+Package: libagm-tinycompress-plugins
+Architecture: arm64
+Multi-Arch: same
+Section: libs
+Depends:
+ libagm1 (= ${binary:Version}),
  libtinycompress0 (>= 1.2.16-1qli2~),
  ${misc:Depends},
  ${shlibs:Depends},
-Description: AudioReach TinyALSA and TinyCompress plugin modules
- This package contains the TinyALSA PCM and mixer plugin modules and the
- TinyCompress offload module used by AudioReach Graph Manager.
+Description: AudioReach TinyCompress plugin module
+ This package contains the TinyCompress offload module used by AudioReach
+ Graph Manager for compressed audio playback and capture.
 
 Package: audioreach-graphmgr-utils
 Section: utils
