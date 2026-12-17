@@ -15,6 +15,12 @@ run_playback "$playback_log" agmplay "$tone" -D 100 -d 100 \
 
 grep -Fq 'Playing sample: 2 ch, 48000 hz, 16 bit' "$playback_log"
 
+# agmplay stops at the first failed pcm_write() but still exits 0.
+if grep -Fq 'Error playing sample' "$playback_log"; then
+	echo "agmplay failed to write samples to the DSP" >&2
+	exit 1
+fi
+
 echo ""
 echo "RB3 Gen 2 AGM speaker playback completed."
 speaker_hint
