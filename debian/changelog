@@ -1,8 +1,9 @@
-audioreach-graphmgr (1.1.3-0qli1~bpo13+1~) UNRELEASED; urgency=medium
+audioreach-graphmgr (1.1.3-0qli1~bpo13+1) trixie; urgency=medium
 
+  [ Lukas Märdian ]
   * Rebuild for trixie.
 
- -- Lukas Märdian <lukas.maerdian@oss.qualcomm.com>  Thu, 17 Dec 2026 15:10:04 +0100
+ -- Debusine Action Bot <noreply@bot.invalid>  Thu, 17 Dec 2026 14:16:01 +0000
 
 audioreach-graphmgr (1.1.3-0qli1) forky; urgency=medium
 
