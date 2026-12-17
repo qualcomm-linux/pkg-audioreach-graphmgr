@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+# 1.1.3 moved the ACDB delta files from /etc/audioreach/acdbdata/delta to
+# /var/lib/audioreach/acdbdata/delta. The old directory was only writable by
+# root, so it can only hold the empty placeholders ACDB creates on every start
+# (real delta data needs a QACT session with persistence enabled). Drop them,
+# so that dpkg can remove the old, now empty directories during the unpack.
+if [ "$1" = upgrade ] && dpkg --compare-versions "$2" lt-nl 1.1.3-0qli1~; then
+	rm -f /etc/audioreach/acdbdata/delta/*.acdbdelta
+fi
+
+#DEBHELPER#

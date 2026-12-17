@@ -27,8 +27,8 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
- * Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
- * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 #define LOG_TAG "AGM: session"
 
@@ -123,6 +123,10 @@ static struct aif* aif_obj_create(struct session_obj *sess_obj __unused, int aif
     aif_obj->dev_obj = dev_obj;
 
 done:
+    if (ret || !aif_obj->dev_obj) {
+        free(aif_obj);
+        return NULL;
+    }
     return aif_obj;
 }
 
@@ -322,7 +326,7 @@ static struct session_obj* session_obj_create(int session_id)
 
     obj = calloc(1, sizeof(struct session_obj));
     if (!obj) {
-        AGM_LOGE("Memory allocation failed for sesssion object\n");
+        AGM_LOGE("Memory allocation failed for session object\n");
         return obj;
     }
 
@@ -1149,8 +1153,9 @@ static int session_start(struct session_obj *sess_obj)
             }
 
             if ((aif_obj->dev_obj->hw_ep_info.intf == SLIMBUS) ||
-                (aif_obj->dev_obj->hw_ep_info.intf == BTFM_PROXY)) {
-                AGM_LOGD("configuring device early - for SLIMBUS/Connectivity Proxy EPs\n");
+                (aif_obj->dev_obj->hw_ep_info.intf == BTFM_PROXY) ||
+                (aif_obj->dev_obj->hw_ep_info.intf == DISPLAY_PORT)) {
+                AGM_LOGD("configuring device early - for SLIMBUS/Connectivity Proxy/Display Port EPs\n");
                 if (aif_obj->state == AIF_OPENED || aif_obj->state == AIF_STOPPED) {
                     agm_trace_begin("device_prepare");
                     ret = device_prepare(aif_obj->dev_obj);
@@ -1192,9 +1197,10 @@ static int session_start(struct session_obj *sess_obj)
                 goto unwind;
             }
 
-            //Continue/SKIP for SLIMBUS/Connectivity Proxy EP as they are started early.
+            //Continue/SKIP for SLIMBUS/Connectivity Proxy/Display Port EP as they are started early.
             if ((aif_obj->dev_obj->hw_ep_info.intf == SLIMBUS) ||
-                (aif_obj->dev_obj->hw_ep_info.intf == BTFM_PROXY)) {
+                (aif_obj->dev_obj->hw_ep_info.intf == BTFM_PROXY) ||
+                (aif_obj->dev_obj->hw_ep_info.intf == DISPLAY_PORT)) {
                 continue;
             }
 
@@ -1724,7 +1730,7 @@ error:
 }
 
 int session_dummy_rw_acdb_tunnel(
-                             void *payload, bool is_param_set)
+                             void *payload, size_t payload_size, bool is_param_set)
 {
     int ret = 0;
     uint8_t enable_flag = 1;
@@ -1736,7 +1742,7 @@ int session_dummy_rw_acdb_tunnel(
         return ret;
     }
 
-    ret = graph_rw_acdb_param(payload, is_param_set);
+    ret = graph_rw_acdb_param(payload, payload_size, is_param_set);
 
     AGM_LOGD("exit status=%d", ret);
 
