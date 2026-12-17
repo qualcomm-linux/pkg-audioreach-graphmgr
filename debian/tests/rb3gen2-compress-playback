@@ -1,0 +1,35 @@
+#!/bin/sh
+# Offload an MP3 test tone to the DSP decoder on RB3 Gen 2 through the AGM
+# TinyCompress plugin (libtinycompress -> "agm:100,105" -> AGM compress
+# session) and play it on the speakers.
+set -eu
+
+TEST_NAME=rb3gen2-compress-playback
+. debian/tests/rb3gen2-common.sh
+
+# No ID3v2 tag or Xing/Info frame: agmcompressplay reads the MP3 frame header
+# at the very start of the file to configure the decoder.
+tone="$TEST_DATA/stereo-tone.mp3"
+generate_tone "$tone" -c:a libmp3lame -b:a 128k \
+	-id3v2_version 0 -write_xing 0 -f mp3
+
+# Virtual card 100, compress device 105 (COMPRESS105 in card-defs.xml), MP3.
+playback_log="$AUTOPKGTEST_TMP/agmcompressplay.log"
+start=$(date +%s)
+run_playback "$playback_log" agmcompressplay "$tone" -D 100 -d 105 -t 1 \
+	-i CODEC_DMA-LPAIF_WSA-RX-0
+elapsed=$(($(date +%s) - start))
+
+grep -Fq 'Channels 2, 48000 Hz, Bit Rate 128000' "$playback_log"
+grep -Fq 'Finish Playing.... Close Normally' "$playback_log"
+
+# compress_drain() returns once the DSP has rendered the stream, so playing
+# the 5 s tone must take a while. A quick exit means no data reached the DSP.
+if [ "$elapsed" -lt 3 ]; then
+	echo "agmcompressplay finished after ${elapsed}s; expected about 5s of playback" >&2
+	exit 1
+fi
+
+echo ""
+echo "RB3 Gen 2 AGM compress offload (MP3) speaker playback completed in ${elapsed}s."
+speaker_hint
