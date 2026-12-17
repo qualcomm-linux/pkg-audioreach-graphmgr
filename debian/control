@@ -70,7 +70,7 @@ Multi-Arch: same
 Section: libs
 Depends:
  libagm1 (= ${binary:Version}),
- libtinycompress0,
+ libtinycompress0 (>= 1.2.16-1qli2~),
  ${misc:Depends},
  ${shlibs:Depends},
 Description: AudioReach TinyALSA and TinyCompress plugin modules
