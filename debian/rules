@@ -18,3 +18,8 @@ override_dh_auto_configure:
 override_dh_fixperms:
 	dh_fixperms
 	find debian -name "*.xml" -exec chmod 644 {} +
+
+# The TinyCompress module is a dlopen()ed plugin in a private directory:
+# no shlibs file and no ldconfig trigger.
+override_dh_makeshlibs:
+	dh_makeshlibs -Nlibagm-tinycompress-plugins
