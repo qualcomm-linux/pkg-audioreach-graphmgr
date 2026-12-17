@@ -96,9 +96,11 @@ Depends:
  audioreach-calibration-data,
  audioreach-conf,
  libagm-tinyalsa-plugins (= ${binary:Version}),
+ libagm-tinycompress-plugins (= ${binary:Version}),
  ${misc:Depends},
  ${shlibs:Depends},
 Description: AudioReach graphmgr - utils files
  AudioReach Graph Manager utility programs and test tools.
  .
- This package contains the AGM TinyALSA playback and capture test tools.
+ This package contains the AGM TinyALSA playback and capture test tools and
+ the AGM TinyCompress offload playback test tool.

@@ -1,0 +1,95 @@
+From: =?utf-8?q?Lukas_M=C3=A4rdian?= <lukas.maerdian@oss.qualcomm.com>
+Date: Thu, 17 Dec 2026 12:20:09 +0100
+Subject: agmcompressplay: Build it and make it work with upstream tinycompress.
+
+agmcompressplay was written against a tinycompress fork whose
+compress_open() routes virtual cards to a plugin. Upstream tinycompress only
+loads a plugin for "<plugin>:<data>" names, so with it the tool opened the
+hw:<card>,<device> kernel node instead of the AGM TinyCompress module.
+
+ * Open the stream as "agm:<card>,<device>", like PAL does.
+ * Pass explicit fragment defaults (the AGM plugin defaults). For 0 the plugin
+   picks its own values but does not report them back, so the tool allocated
+   a 0-byte buffer, wrote no data and exited successfully.
+ * Rewind after parsing the MP3 header, so the first frame reaches the
+   decoder intact.
+ * Look up the per-stream-per-device MFC on the COMPRESS stream controls, not
+   on the non-existent PCM ones of the same device ID.
+ * Build it when tinycompress is available.
+
+Forwarded: no
+---
+--- a/plugins/tinyalsa/test/Makefile.am
++++ b/plugins/tinyalsa/test/Makefile.am
+@@ -35,6 +35,13 @@
+ agmcap_la_CFLAGS = $(AM_CFLAGS)
+ agmcap_LDADD    = -ltinyalsa libagmmixer.la
+ 
++if HAVE_TINYCOMPRESS
++bin_PROGRAMS += agmcompressplay
++agmcompressplay_SOURCES = agmcompressplay.c
++agmcompressplay_CFLAGS  = $(AM_CFLAGS) @TINYCOMPRESS_CFLAGS@
++agmcompressplay_LDADD   = @TINYCOMPRESS_LIBS@ -ltinyalsa libagmmixer.la
++endif
++
+ # install xml files under /etc
+ root_etcdir      = "/etc"
+ root_etc_SCRIPTS = backend_conf.xml
+--- a/plugins/tinyalsa/test/agmcompressplay.c
++++ b/plugins/tinyalsa/test/agmcompressplay.c
+@@ -397,6 +397,7 @@
+     struct group_config *grp_config = NULL;
+     int size, index, ret = 0;
+     uint32_t miid = 0;
++    char compr_name[32];
+ 
+ 
+     if (verbose)
+@@ -427,6 +428,8 @@
+             fclose(file);
+             exit(EXIT_FAILURE);
+         }
++        /* The header belongs to the first frame: send it to the decoder too. */
++        rewind(file);
+ 
+         codec.id = SND_AUDIOCODEC_MP3;
+ #ifdef SND_COMPRESS_DEC_HDR
+@@ -469,9 +472,12 @@
+         config.fragment_size = buffer_size/frag;
+         config.fragments = frag;
+     } else {
+-        /* use driver defaults */
+-        config.fragment_size = 0;
+-        config.fragments = 0;
++        /*
++         * Use the AGM plugin defaults explicitly: the plugin does not report
++         * the values it picks for 0 back, and the write loop below needs them.
++         */
++        config.fragment_size = 8 * 1024;
++        config.fragments = 16;
+     }
+     config.codec = &codec;
+ 
+@@ -539,7 +545,7 @@
+             goto MIXER_EXIT;
+         }
+ 
+-        ret = agm_mixer_get_miid (mixer, device, intf_name[index], STREAM_PCM, PER_STREAM_PER_DEVICE_MFC, &miid);
++        ret = agm_mixer_get_miid (mixer, device, intf_name[index], STREAM_COMPRESS, PER_STREAM_PER_DEVICE_MFC, &miid);
+         if (ret) {
+             printf("MFC not present for this graph\n");
+         } else {
+@@ -562,7 +568,12 @@
+     }
+ 
+ 
+-    compress = compress_open(card, device, COMPRESS_IN, &config);
++    /*
++     * Upstream tinycompress only loads a plugin for "<plugin>:<data>" names;
++     * compress_open() always opens the hw:<card>,<device> kernel node.
++     */
++    snprintf(compr_name, sizeof(compr_name), "agm:%u,%u", card, device);
++    compress = compress_open_by_name(compr_name, COMPRESS_IN, &config);
+     if (!compress) {
+         fprintf(stderr, "Unable to open Compress device %d:%d\n",
+                 card, device);

@@ -1,3 +1,4 @@
 etc/backend_conf.xml etc/audioreach/agm
 usr/bin/agmcap
 usr/bin/agmplay
+usr/bin/agmcompressplay
